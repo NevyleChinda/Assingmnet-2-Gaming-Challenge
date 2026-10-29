@@ -23,9 +23,9 @@ namespace Assingmnet_2_Gaming_Challenge
         /// The constructor for the Rules class
         /// </summary>
        
-        public Rules(int timeLeft, string action, string consequence)
+        public Rules(int time, string action, string consequence)
         {
-            this.time = timeLeft;
+            this.time = time;
             this.action = action;
             this.consequence = consequence;
         }
