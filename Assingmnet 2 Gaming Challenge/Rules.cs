@@ -61,5 +61,14 @@ namespace Assingmnet_2_Gaming_Challenge
                 }
                 consequence = value; }
         }
+
+        /// <summary>
+        /// Returns a string representation of the Rules object
+        /// </summary>
+        /// <returns></returns>
+        public override string ToString()
+        {
+            return $"Time: {time}, Action: {action}, Consequence: {consequence}";
+        }
     }
 }
