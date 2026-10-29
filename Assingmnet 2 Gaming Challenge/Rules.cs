@@ -12,5 +12,7 @@ namespace Assingmnet_2_Gaming_Challenge
 {
     internal class Rules
     {
+        // Variables
+        int time;
     }
 }
