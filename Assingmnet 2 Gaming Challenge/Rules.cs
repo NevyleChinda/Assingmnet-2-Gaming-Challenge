@@ -13,7 +13,7 @@ namespace Assingmnet_2_Gaming_Challenge
     internal class Rules
     {
         // Variables
-        private int timeLeft;
+        private int time;
         private string action;
         private string consequence;
 
@@ -25,9 +25,41 @@ namespace Assingmnet_2_Gaming_Challenge
        
         public Rules(int timeLeft, string action, string consequence)
         {
-            this.timeLeft = timeLeft;
+            this.time = timeLeft;
             this.action = action;
             this.consequence = consequence;
+        }
+
+        // Getters and Setters
+        public int Time
+        {
+            get { return time; }
+            set { time = value; }
+        }
+
+        public string Action
+        {
+            get { return action; }
+            set 
+            { 
+                if (string.IsNullOrEmpty(value))
+                {
+                    throw new ArgumentException("Action cannot be null or empty.");
+                }
+
+                action = value; }
+        }
+
+        public string Consequence
+        {
+            get { return consequence; }
+            set 
+            { 
+                if (string.IsNullOrEmpty(value))
+                {
+                    throw new ArgumentException("Consequence cannot be null or empty.");
+                }
+                consequence = value; }
         }
     }
 }
