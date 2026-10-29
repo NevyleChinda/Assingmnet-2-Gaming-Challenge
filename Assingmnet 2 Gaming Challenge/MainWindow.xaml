@@ -23,6 +23,8 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
+        <Button Grid.Column="1" Content="Button" HorizontalAlignment="Left" Margin="160,89,0,0" Grid.Row="1" VerticalAlignment="Top" RenderTransformOrigin="0.844,1.247"/>
+        <Button Grid.Column="1" Content="Button" HorizontalAlignment="Left" Margin="160,134,0,0" Grid.Row="1" VerticalAlignment="Top" RenderTransformOrigin="-0.153,0.625"/>
 
     </Grid>
 </Window>
