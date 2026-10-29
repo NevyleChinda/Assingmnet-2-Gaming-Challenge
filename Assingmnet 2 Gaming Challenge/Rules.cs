@@ -13,6 +13,21 @@ namespace Assingmnet_2_Gaming_Challenge
     internal class Rules
     {
         // Variables
-        int time;
+        private int timeLeft;
+        private string action;
+        private string consequence;
+
+        // Constructors
+
+        /// <summary>
+        /// The constructor for the Rules class
+        /// </summary>
+       
+        public Rules(int timeLeft, string action, string consequence)
+        {
+            this.timeLeft = timeLeft;
+            this.action = action;
+            this.consequence = consequence;
+        }
     }
 }
