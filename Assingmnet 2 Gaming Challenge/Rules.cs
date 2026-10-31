@@ -28,13 +28,20 @@ namespace Assingmnet_2_Gaming_Challenge
             this.time = time;
             this.action = action;
             this.consequence = consequence;
+            
         }
 
         // Getters and Setters
         public int Time
         {
             get { return time; }
-            set { time = value; }
+            set 
+            { if (value < 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value), "Time cannot be negative.");
+                }
+            
+                time = value; }
         }
 
         public string Action
