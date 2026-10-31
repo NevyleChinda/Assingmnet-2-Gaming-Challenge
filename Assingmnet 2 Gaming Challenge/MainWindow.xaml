@@ -11,20 +11,48 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Assingmnet_2_Gaming_Challenge"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Gaming Challenege" Height="450" Width="800">
 
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
+            <!-- Rule 1 -->
             <RowDefinition Height="*" />
+            <!-- Rule 2 -->
+            <RowDefinition Height="*" />
+            <!-- Rule 3 -->
+            <RowDefinition Height="Auto" />
+            <!-- Buttons -->
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Button Grid.Column="1" Content="Button" HorizontalAlignment="Left" Margin="160,89,0,0" Grid.Row="1" VerticalAlignment="Top" RenderTransformOrigin="0.844,1.247"/>
-        <Button Grid.Column="1" Content="Button" HorizontalAlignment="Left" Margin="160,134,0,0" Grid.Row="1" VerticalAlignment="Top" RenderTransformOrigin="-0.153,0.625"/>
+        <TextBlock Grid.Row="0" Text="Active rules" FontSize="22" FontWeight="Bold" Margin="0,0,0,8" />
+
+        <!-- The three rules. -->
+        <TextBlock x:Name="Rule1TextBlock" Grid.Row="0" FontSize="20"
+                   TextWrapping="Wrap" VerticalAlignment="Center" />
+        <TextBlock x:Name="Rule2TextBlock" Grid.Row="1" FontSize="20"
+                   TextWrapping="Wrap" VerticalAlignment="Center" />
+        <TextBlock x:Name="Rule3TextBlock" Grid.Row="2" FontSize="20"
+                   TextWrapping="Wrap" VerticalAlignment="Center" />
+
+        <!-- WrapPanel lets the buttons move to a second line if the window is narrow -->
+        <WrapPanel Grid.Row="3" Margin="0,12,0,0" HorizontalAlignment="Center">
+            <Button x:Name="PauseButton" Content="Pause" TabIndex="0"
+                    Margin="6" Padding="18,8" MinWidth="120" Click="PauseButton_Click"
+                    ToolTip="Pause all timers, or unpause them if they are already paused." />
+            <Button x:Name="RerollButton" Content="Reroll Rules" TabIndex="1"
+                    Margin="6" Padding="18,8" MinWidth="120" Click="RerollButton_Click"
+                    ToolTip="Give every rule a new random action and consequence. Timers keep their time." />
+        </WrapPanel>
+
+        <TextBlock x:Name="StatusTextBlock" Grid.Row="4" Margin="0,8,0,0"
+                   TextWrapping="Wrap" HorizontalAlignment="Center"
+                   Text="Timers are running. Use Pause to stop them or Reroll to change the rules." />
+
+
+
+
 
     </Grid>
 </Window>
