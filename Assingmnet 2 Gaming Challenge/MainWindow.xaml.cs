@@ -9,6 +9,12 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
+/*
+ * Name: Nevyle Chinda
+ * Filename: MainWindow.xaml.cs
+ * Date: 2026-10-31
+ * Description: This file contains the code-behind for the MainWindow.xaml file. It is responsible for handling user interactions and updating the UI.
+ */
 namespace Assingmnet_2_Gaming_Challenge
 {
     /// <summary>
@@ -16,6 +22,11 @@ namespace Assingmnet_2_Gaming_Challenge
     /// </summary>
     public partial class MainWindow : Window
     {
+        /// <summary>
+        /// Starting durations, in seconds, of the three rules: 5, 10 and 15 minutes.
+        /// </summary>
+        private static readonly int[] StartingSeconds = { 5 * 60, 10 * 60, 15 * 60 };
+
         public MainWindow()
         {
             InitializeComponent();
