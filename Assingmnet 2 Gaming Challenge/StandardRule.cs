@@ -11,7 +11,37 @@ using System.Text;
 
 namespace Assingmnet_2_Gaming_Challenge
 {
-    internal class StandardRule
+    /// <summary>
+    /// The plain rule type: an action, a consequence and a timer.
+    /// </summary>
+    internal class StandardRule : Rule
     {
+        /// <summary>
+        /// The constructor for the StandardRule class.
+        /// </summary>
+        public StandardRule(int time, string action, string consequence)
+           : base(time, action, consequence)
+        {
+        }
+
+        /// <summary>
+        /// Builds a new standard rule with random wording. Standard rules have no severity,
+        /// so the severity limit does not matter.
+        /// </summary>
+        public override Rule Reroll(bool allowHighSeverity)
+        {
+            Rule newRule = GenerateRandomStandardRule(StartingTime);
+            CopyStateTo(newRule);
+            return newRule;
+        }
+
+        /// <summary>
+        /// Marks the text as a standard rule.
+        /// </summary>
+        public override string GetDisplayText()
+        {
+            return "[Standard] " + base.GetDisplayText();
+        }
+
     }
 }
