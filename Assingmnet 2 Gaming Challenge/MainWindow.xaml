@@ -24,6 +24,12 @@
             <RowDefinition Height="Auto" />
             <!-- Buttons -->
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <!-- Counter -->
+            <RowDefinition Height="Auto" />
+            <!-- Buttons -->
+            <RowDefinition Height="Auto" />
+            <!-- Status -->
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" Text="Active rules" FontSize="22" FontWeight="Bold" Margin="0,0,0,8" />
@@ -35,6 +41,12 @@
                    TextWrapping="Wrap" VerticalAlignment="Center" />
         <TextBlock x:Name="Rule3TextBlock" Grid.Row="2" FontSize="20"
                    TextWrapping="Wrap" VerticalAlignment="Center" />
+
+        <!-- Live counter of active and completed rules -->
+        <TextBlock x:Name="CounterTextBlock" Grid.Row="4" Margin="0,8,0,0" FontSize="16"
+                   FontWeight="Bold" HorizontalAlignment="Center"
+                   ToolTip="How many rules are active, and how many rules have already been completed." />
+
 
         <!-- WrapPanel lets the buttons move to a second line if the window is narrow -->
         <WrapPanel Grid.Row="3" Margin="0,12,0,0" HorizontalAlignment="Center">
