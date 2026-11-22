@@ -13,8 +13,10 @@ using System.Windows.Threading;
 /*
  * Name: Nevyle Chinda
  * Filename: MainWindow.xaml.cs
- * Date: 2026-10-31
- * Description: This file contains the code-behind for the MainWindow.xaml file. It is responsible for handling user interactions and updating the UI.
+ * Date: 2026-11-22
+ * Description: This file contains the code-behind for the MainWindow.xaml file. It manages the
+ *              List of active rules, the one-second timer, the active/completed counter, and
+ *              catches InvalidRuleException so problems are reported to the user gracefully.
  */
 namespace Assingmnet_2_Gaming_Challenge
 {
@@ -29,9 +31,9 @@ namespace Assingmnet_2_Gaming_Challenge
         private static readonly int[] StartingSeconds = { 5 * 60, 10 * 60, 15 * 60 };
 
         /// <summary>
-        /// Builds and rerolls the random rules.
+        /// The most high severity rules that may be active at the same time.
         /// </summary>
-        private readonly RuleGenerator ruleGenerator = new RuleGenerator();
+        private const int MaximumHighSeverityRules = 1;
 
         /// <summary>
         /// The rules currently in effect.
@@ -54,6 +56,11 @@ namespace Assingmnet_2_Gaming_Challenge
         private bool isPaused;
 
         /// <summary>
+        /// How many rules have run out of time so far.
+        /// </summary>
+        private int completedRuleCount;
+
+        /// <summary>
         /// Creates the starting rules and starts the one-second timer.
         /// </summary>
         public MainWindow()
@@ -68,7 +75,7 @@ namespace Assingmnet_2_Gaming_Challenge
             // Make one rule for each starting duration (5, 10 and 15 minutes).
             foreach (int seconds in StartingSeconds)
             {
-                activeRules.Add(ruleGenerator.GenerateRandomRule(seconds));
+                activeRules.Add(CreateReplacementRule(seconds, null));
             }
 
             RefreshDisplay();
@@ -76,7 +83,6 @@ namespace Assingmnet_2_Gaming_Challenge
             countdownTimer.Interval = TimeSpan.FromSeconds(1);
             countdownTimer.Tick += CountdownTimer_Tick;
             countdownTimer.Start();
-
         }
 
         /// <summary>
@@ -86,13 +92,11 @@ namespace Assingmnet_2_Gaming_Challenge
         {
             for (int index = 0; index < activeRules.Count; index++)
             {
-                // Update this rule's timer by one second
-                activeRules[index].Time = activeRules[index].Time - 1;
-
-                // When the Time becomes 0, remove the rule and add a new one of the same length
-                if (activeRules[index].Time == 0)
+                // When the time reaches 0, count the rule as completed and add a new one of the same length
+                if (activeRules[index].CountDown())
                 {
-                    activeRules[index] = ruleGenerator.GenerateRandomRule(activeRules[index].StartingTime);
+                    completedRuleCount++;
+                    activeRules[index] = CreateReplacementRule(activeRules[index].StartingTime, activeRules[index]);
                 }
             }
 
@@ -110,13 +114,13 @@ namespace Assingmnet_2_Gaming_Challenge
             {
                 countdownTimer.Stop();
                 PauseButton.Content = "Un_pause";
-                StatusTextBlock.Text = "All timers are paused.";
+                
             }
             else
             {
                 countdownTimer.Start();
-                PauseButton.Content = "Pause";
-                StatusTextBlock.Text = "Timers are running again.";
+                PauseButton.Content = "_Pause";
+                
             }
         }
 
@@ -125,26 +129,66 @@ namespace Assingmnet_2_Gaming_Challenge
         /// </summary>
         private void RerollButton_Click(object sender, RoutedEventArgs e)
         {
-            foreach (Rule rule in activeRules)
+            try
             {
-                ruleGenerator.RerollRule(rule);
+                for (int index = 0; index < activeRules.Count; index++)
+                {
+                    Rule oldRule = activeRules[index];
+                    bool allowHigh = CountHighSeverityRules(oldRule) < MaximumHighSeverityRules;
+                    activeRules[index] = oldRule.Reroll(allowHigh);
+                }
+
+                
+            }
+            catch (InvalidRuleException ex)
+            {
+                StatusTextBlock.Text = ex.Message;
             }
 
             RefreshDisplay();
-
-            StatusTextBlock.Text = "All rules have been rerolled.";
         }
 
         /// <summary>
-        /// Shows each rule's current timeRemaining and wording in its TextBlock.
+        /// Makes a random rule, only allowing high severity if there is room for one.
+        /// If a rule cannot be made, a standard rule is used so the screen is never left empty.
+        /// </summary>
+        
+        private Rule CreateReplacementRule(int seconds, Rule ruleToIgnore)
+        {
+            try
+            {
+                bool allowHigh = CountHighSeverityRules(ruleToIgnore) < MaximumHighSeverityRules;
+                return Rule.GenerateRandomRule(seconds, allowHigh);
+            }
+            catch (InvalidRuleException ex)
+            {
+                StatusTextBlock.Text = ex.Message;
+                return Rule.GenerateRandomStandardRule(seconds);
+            }
+        }
+
+        /// <summary>
+        /// Counts the active high severity rules.
+        /// </summary>
+        
+        private int CountHighSeverityRules(Rule ruleToIgnore)
+        {
+            return activeRules.Count(rule => rule != ruleToIgnore
+                                             && rule is SeverityRule severityRule
+                                             && severityRule.IsHighSeverity);
+        }
+
+        /// <summary>
+        /// Shows each rule's current time and wording, and the active/completed counter.
         /// </summary>
         private void RefreshDisplay()
         {
             for (int index = 0; index < activeRules.Count; index++)
             {
-                ruleTextBlocks[index].Text = $"{activeRules[index].TimeText}    {activeRules[index]}";
+                ruleTextBlocks[index].Text = activeRules[index].ToString();
             }
+
+            CounterTextBlock.Text = $"Active rules: {activeRules.Count}    Completed rules: {completedRuleCount}";
         }
     }
 }
-    

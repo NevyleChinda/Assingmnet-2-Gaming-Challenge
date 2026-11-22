@@ -60,7 +60,7 @@
 
         <TextBlock x:Name="StatusTextBlock" Grid.Row="4" Margin="0,8,0,0"
                    TextWrapping="Wrap" HorizontalAlignment="Center"
-                   Text="Timers are running. Use Pause to stop them or Reroll to change the rules." />
+                    />
 
 
 
