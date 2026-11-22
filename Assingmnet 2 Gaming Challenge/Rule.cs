@@ -13,7 +13,7 @@ namespace Assingmnet_2_Gaming_Challenge
     internal class Rule
     {
         // Variables
-        private int time;
+        private int timeRemaining;
         private string action;
         private string consequence;
 
@@ -30,7 +30,7 @@ namespace Assingmnet_2_Gaming_Challenge
                 throw new ArgumentException(errorMessage);
             }
 
-            this.time = time;
+            this.timeRemaining = time;
             this.action = action;
             this.consequence = consequence;
             StartingTime = time;
@@ -43,14 +43,14 @@ namespace Assingmnet_2_Gaming_Challenge
         // Getters and Setters
         public int Time
         {
-            get { return time; }
+            get { return timeRemaining; }
             set 
             { if (value < 0)
                 {
                     throw new ArgumentOutOfRangeException(nameof(value), "Time cannot be negative.");
                 }
             
-                time = value; }
+                timeRemaining = value; }
         }
 
         public string Action
@@ -79,11 +79,11 @@ namespace Assingmnet_2_Gaming_Challenge
         }
 
         /// <summary>
-        /// The remaining time formatted as mm:ss, 
+        /// The remaining timeRemaining formatted as mm:ss, 
         /// </summary>
         public string TimeText
         {
-            get { return $"{time / 60:00}:{time % 60:00}"; }
+            get { return $"{timeRemaining / 60:00}:{timeRemaining % 60:00}"; }
         }
 
         // Methods
@@ -91,15 +91,15 @@ namespace Assingmnet_2_Gaming_Challenge
         /// <summary>
         /// Removes one second from the timer 
         /// </summary>
-        /// <returns>True if the time has reached zero (the rule has expired); otherwise false.</returns>
+        /// <returns>True if the timeRemaining has reached zero (the rule has expired); otherwise false.</returns>
         public bool CountDown()
         {
-            if (time > 0)
+            if (timeRemaining > 0)
             {
-                time--;
+                timeRemaining--;
             }
 
-            return time == 0;
+            return timeRemaining == 0;
         }
 
         /// <summary>
@@ -112,7 +112,7 @@ namespace Assingmnet_2_Gaming_Challenge
 
             if (time <= 0)
             {
-                errorMessage = "A rule's time must be greater than zero.";
+                errorMessage = "A rule's timeRemaining must be greater than zero.";
                 return false;
             }
 
@@ -144,7 +144,7 @@ namespace Assingmnet_2_Gaming_Challenge
         /// <returns></returns>
         public override string ToString()
         {
-            return $"Time: {time}, Action: {action}, Consequence: {consequence}";
+            return $"Time: {timeRemaining}, Action: {action}, Consequence: {consequence}";
         }
     }
 }

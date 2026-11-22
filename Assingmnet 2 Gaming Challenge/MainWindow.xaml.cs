@@ -136,7 +136,7 @@ namespace Assingmnet_2_Gaming_Challenge
         }
 
         /// <summary>
-        /// Shows each rule's current time and wording in its TextBlock.
+        /// Shows each rule's current timeRemaining and wording in its TextBlock.
         /// </summary>
         private void RefreshDisplay()
         {

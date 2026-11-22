@@ -92,7 +92,7 @@ namespace Assingmnet_2_Gaming_Challenge
         }
 
         /// <summary>
-        /// Gives an existing rule a new random action and consequence. The time is unchanged.
+        /// Gives an existing rule a new random action and consequence. The timeRemaining is unchanged.
         /// </summary>
         
         public void RerollRule(Rule rule)
