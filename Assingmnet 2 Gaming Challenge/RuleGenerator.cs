@@ -82,20 +82,20 @@ namespace Assingmnet_2_Gaming_Challenge
         /// Generates a random rule by combining a random action with a random consequence.
         /// </summary>
         /// <returns>A new Rule object.</returns>
-        public Rules GenerateRandomRule(int timeInSeconds)
+        public Rule GenerateRandomRule(int timeInSeconds)
         {
             // Select a random action and consequence from the lists
             string action = actions[random.Next(actions.Count)];
             string consequence = consequences[random.Next(consequences.Count)];
             // Create and return a new Rule object
-            return new Rules(timeInSeconds, action, consequence);
+            return new Rule(timeInSeconds, action, consequence);
         }
 
         /// <summary>
         /// Gives an existing rule a new random action and consequence. The time is unchanged.
         /// </summary>
         
-        public void RerollRule(Rules rule)
+        public void RerollRule(Rule rule)
         {
             rule.Action = actions[random.Next(actions.Count)];
             rule.Consequence = consequences[random.Next(consequences.Count)];

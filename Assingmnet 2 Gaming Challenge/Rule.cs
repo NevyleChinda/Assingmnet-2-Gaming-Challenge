@@ -10,7 +10,7 @@ using System.Text;
 
 namespace Assingmnet_2_Gaming_Challenge
 {
-    internal class Rules
+    internal class Rule
     {
         // Variables
         private int time;
@@ -23,7 +23,7 @@ namespace Assingmnet_2_Gaming_Challenge
         /// The constructor for the Rules class
         /// </summary>
        
-        public Rules(int time, string action, string consequence)
+        public Rule(int time, string action, string consequence)
         {
             if (!IsValid(time, action, consequence, out string errorMessage))
             {

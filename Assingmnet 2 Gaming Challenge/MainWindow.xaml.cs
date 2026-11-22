@@ -36,7 +36,7 @@ namespace Assingmnet_2_Gaming_Challenge
         /// <summary>
         /// The rules currently in effect.
         /// </summary>
-        private readonly List<Rules> activeRules = new List<Rules>();
+        private readonly List<Rule> activeRules = new List<Rule>();
 
         /// <summary>
         /// The three on-screen text areas, in the same order as activeRules.
@@ -125,7 +125,7 @@ namespace Assingmnet_2_Gaming_Challenge
         /// </summary>
         private void RerollButton_Click(object sender, RoutedEventArgs e)
         {
-            foreach (Rules rule in activeRules)
+            foreach (Rule rule in activeRules)
             {
                 ruleGenerator.RerollRule(rule);
             }
