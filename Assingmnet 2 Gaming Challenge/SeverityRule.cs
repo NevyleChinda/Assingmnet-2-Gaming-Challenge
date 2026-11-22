@@ -12,7 +12,28 @@ using System.Text;
 
 namespace Assingmnet_2_Gaming_Challenge
 {
-    internal class SeverityRule
+    /// <summary>
+    /// A rule that is rated for how severe it is.
+    /// </summary>
+    internal class SeverityRule : Rule
     {
+        /// <summary>
+        /// The lowest allowed rating.
+        /// </summary>
+        public const int MinimumRating = 1;
+
+        /// <summary>
+        /// The highest allowed rating.
+        /// </summary>
+        public const int MaximumRating = 10;
+
+        /// <summary>
+        /// Severity levels above this number are considered "high severity".
+        /// </summary>
+        public const int HighSeverityThreshold = 7;
+
+        // Variables
+        private int triggerEase;
+        private int consequenceImpact;
     }
 }
