@@ -1,8 +1,8 @@
 ﻿<!--
     Name: Nevyle Chinda
     Filename: MainWindow.xaml
-    Date: 2026-10-28
-    Description: Early definition of the main window for the gaming challenge application.
+    Date: 2026-11-22
+    Description: Main window for the gaming challenge application.
 -->
 <Window x:Class="Assingmnet_2_Gaming_Challenge.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
