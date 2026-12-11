@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -9,6 +10,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using System.Text.Json;
 
 /*
  * Name: Nevyle Chinda
@@ -25,6 +27,11 @@ namespace Assingmnet_2_Gaming_Challenge
     /// </summary>
     public partial class MainWindow : Window
     {
+        /// <summary>
+        /// Handles all reading and writing of files.
+        /// </summary>
+        private readonly DataManager dataManager = new DataManager();
+
         /// <summary>
         /// Starting durations, in seconds, of the three rules: 5, 10 and 15 minutes.
         /// </summary>
@@ -66,6 +73,11 @@ namespace Assingmnet_2_Gaming_Challenge
         public MainWindow()
         {
             InitializeComponent();
+            if (!LoadRuleWording())
+            {
+                Application.Current.Shutdown();
+                return;
+            }
 
             // Match each TextBlock on the screen to the rule it will show.
             ruleTextBlocks.Add(Rule1TextBlock);
@@ -189,6 +201,26 @@ namespace Assingmnet_2_Gaming_Challenge
             }
 
             CounterTextBlock.Text = $"Active rules: {activeRules.Count}    Completed rules: {completedRuleCount}";
+        }
+
+        /// <summary>
+        /// Loads the actions and consequences from their JSON files.
+        /// </summary>
+        /// <returns>True if both lists loaded; otherwise false.</returns>
+        private bool LoadRuleWording()
+        {
+            try
+            {
+                Rule.PossibleActions = dataManager.LoadRatedItems("Actions.json");
+                Rule.PossibleConsequences = dataManager.LoadRatedItems("Consequences.json");
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException || ex is JsonException || ex is InvalidDataException)
+            {
+                MessageBox.Show($"The rule wording files could not be loaded.\n\n{ex.Message}",
+                                "Gaming Challenge", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
         }
     }
 }

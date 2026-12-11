@@ -1,0 +1,82 @@
+[
+  {
+    "Text": "If you touch fire",
+    "Rating": 7
+  },
+  {
+    "Text": "If you go indoors",
+    "Rating": 6
+  },
+  {
+    "Text": "If you take damage",
+    "Rating": 8
+  },
+  {
+    "Text": "If you open a treasure chest",
+    "Rating": 4
+  },
+  {
+    "Text": "If you cook a meal",
+    "Rating": 3
+  },
+  {
+    "Text": "If you ride a horse",
+    "Rating": 5
+  },
+  {
+    "Text": "If you swim in water",
+    "Rating": 5
+  },
+  {
+    "Text": "If you defeat an enemy",
+    "Rating": 7
+  },
+  {
+    "Text": "If you pick up a weapon",
+    "Rating": 6
+  },
+  {
+    "Text": "If you use the paraglider",
+    "Rating": 4
+  },
+  {
+    "Text": "If you talk to a villager",
+    "Rating": 5
+  },
+  {
+    "Text": "If you equip a shield",
+    "Rating": 4
+  },
+  {
+    "Text": "If you spot a Guardian",
+    "Rating": 3
+  },
+  {
+    "Text": "If you eat an apple",
+    "Rating": 3
+  },
+  {
+    "Text": "If you break a weapon",
+    "Rating": 6
+  },
+  {
+    "Text": "If you find a Korok seed",
+    "Rating": 2
+  },
+  {
+    "Text": "If you sprint",
+    "Rating": 8
+  },
+  {
+    "Text": "If you stand in the rain",
+    "Rating": 4
+  },
+  {
+    "Text": "If you climb a cliff",
+    "Rating": 6
+  },
+  {
+    "Text": "If you enter a shrine",
+    "Rating": 3
+  }
+]

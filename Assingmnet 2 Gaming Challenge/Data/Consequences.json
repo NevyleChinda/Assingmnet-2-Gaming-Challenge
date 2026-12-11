@@ -1,0 +1,74 @@
+[
+  {
+    "Text": "you must discard three shields",
+    "Rating": 8
+  },
+  {
+    "Text": "you must play with oven mitts on your hands for the rest of this timer",
+    "Rating": 7
+  },
+  {
+    "Text": "you must do five jumping jacks",
+    "Rating": 4
+  },
+  {
+    "Text": "you must unequip all of your armour",
+    "Rating": 6
+  },
+  {
+    "Text": "you must only walk for the rest of this timer",
+    "Rating": 5
+  },
+  {
+    "Text": "you must drop your strongest weapon",
+    "Rating": 8
+  },
+  {
+    "Text": "you must close one eye for the rest of this timer",
+    "Rating": 5
+  },
+  {
+    "Text": "you must take a sip of water",
+    "Rating": 1
+  },
+  {
+    "Text": "you must use your non-dominant hand on the controller for the rest of this timer",
+    "Rating": 7
+  },
+  {
+    "Text": "you must speak only in whispers for the rest of this timer",
+    "Rating": 3
+  },
+  {
+    "Text": "you must eat all of your cooked food",
+    "Rating": 6
+  },
+  {
+    "Text": "you must mute the game for the rest of this timer",
+    "Rating": 3
+  },
+  {
+    "Text": "you must hum a tune for the rest of this timer",
+    "Rating": 2
+  },
+  {
+    "Text": "you must stand up while you play for the rest of this timer",
+    "Rating": 3
+  },
+  {
+    "Text": "you must stop and stretch for ten seconds",
+    "Rating": 2
+  },
+  {
+    "Text": "you must name every enemy you see out loud",
+    "Rating": 4
+  },
+  {
+    "Text": "you must not use the map for the rest of this timer",
+    "Rating": 4
+  },
+  {
+    "Text": "you must only attack with bare hands for the rest of this timer",
+    "Rating": 9
+  }
+]

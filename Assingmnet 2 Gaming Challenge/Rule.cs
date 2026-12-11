@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 /*
- * Name: Nevyle Vhinda 
- * File: Rules.cs
- * Date: 2026-11-22
+ * Name: Nevyle Chinda 
+ * Filename: Rule.cs
+ * Date: 2026-12-11
  * Description: This file contains the Rules class, which is used to define the rules of the game. The Rules class is used to store the rules of the game.
  */
 
@@ -19,55 +19,17 @@ namespace Assingmnet_2_Gaming_Challenge
         // How many times to try for a rule that fits the severity limit before giving up
         private const int MaximumGenerationAttempts = 1000;
 
-        // Lists of possible actions and consequences. Each has a rating from 1 to 10:
-        // for actions, how easy it is to trigger; for consequences, how impactful it is.
-        private static readonly List<(string Text, int Rating)> PossibleActions =
-            new List<(string Text, int Rating)>
-            {
-                ("If you touch fire", 7),
-                ("If you go indoors", 6),
-                ("If you take damage", 8),
-                ("If you open a treasure chest", 4),
-                ("If you cook a meal", 3),
-                ("If you ride a horse", 5),
-                ("If you swim in water", 5),
-                ("If you defeat an enemy", 7),
-                ("If you pick up a weapon", 6),
-                ("If you use the paraglider", 4),
-                ("If you talk to a villager", 5),
-                ("If you equip a shield", 4),
-                ("If you spot a Guardian", 3),
-                ("If you eat an apple", 3),
-                ("If you break a weapon", 6),
-                ("If you find a Korok seed", 2),
-                ("If you sprint", 8),
-                ("If you stand in the rain", 4),
-                ("If you climb a cliff", 6),
-                ("If you enter a shrine", 3)
-            };
+        /// <summary>
+        /// Possible actions, loaded from Actions.json when the program starts.
+        /// Each has a rating from 1 to 10 for how easy it is to trigger.
+        /// </summary>
+        public static List<RatedItem> PossibleActions { get; set; } = new List<RatedItem>();
 
-        private static readonly List<(string Text, int Rating)> PossibleConsequences =
-           new List<(string Text, int Rating)>
-           {
-                ("you must discard three shields", 8),
-                ("you must play with oven mitts on your hands for the rest of this timer", 7),
-                ("you must do five jumping jacks", 4),
-                ("you must unequip all of your armour", 6),
-                ("you must only walk for the rest of this timer", 5),
-                ("you must drop your strongest weapon", 8),
-                ("you must close one eye for the rest of this timer", 5),
-                ("you must take a sip of water", 1),
-                ("you must use your non-dominant hand on the controller for the rest of this timer", 7),
-                ("you must speak only in whispers for the rest of this timer", 3),
-                ("you must eat all of your cooked food", 6),
-                ("you must mute the game for the rest of this timer", 3),
-                ("you must hum a tune for the rest of this timer", 2),
-                ("you must stand up while you play for the rest of this timer", 3),
-                ("you must stop and stretch for ten seconds", 2),
-                ("you must name every enemy you see out loud", 4),
-                ("you must not use the map for the rest of this timer", 4),
-                ("you must only attack with bare hands for the rest of this timer", 9)
-           };
+        /// <summary>
+        /// Possible consequences, loaded from Consequences.json when the program starts.
+        /// Each has a rating from 1 to 10 for how impactful it is.
+        /// </summary>
+        public static List<RatedItem> PossibleConsequences { get; set; } = new List<RatedItem>();
 
         // Random number generator shared by all rule generation
         private static readonly Random RandomNumbers = new Random();
@@ -209,12 +171,17 @@ namespace Assingmnet_2_Gaming_Challenge
         /// </summary>
         public static Rule GenerateRandomRule(int timeInSeconds, bool allowHighSeverity)
         {
+            if (PossibleActions.Count == 0 || PossibleConsequences.Count == 0)
+            {
+                throw new InvalidRuleException("No actions or consequences have been loaded.");
+            }
+
             for (int attempt = 0; attempt < MaximumGenerationAttempts; attempt++)
             {
                 // Select a random action and consequence from the lists
-                (string Text, int Rating) randomAction =
+                RatedItem randomAction =
                     PossibleActions[RandomNumbers.Next(PossibleActions.Count)];
-                (string Text, int Rating) randomConsequence =
+                RatedItem randomConsequence =
                     PossibleConsequences[RandomNumbers.Next(PossibleConsequences.Count)];
 
                 // Create a new rule, which validates itself
