@@ -1,0 +1,50 @@
+<!--
+    Name: Nevyle Chinda
+    Filename: StatsWindow.xaml
+    Date: 2026-12-12
+    Description: Secondary window that shows the game statistics and lets the player set a goal.
+-->
+<Window x:Class="Assingmnet_2_Gaming_Challenge.StatsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Statistics and Goals" Height="320" Width="420" MinHeight="300" MinWidth="360"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="Time played:" Margin="4" FontWeight="Bold"/>
+        <TextBlock x:Name="TimePlayedTextBlock" Grid.Row="0" Grid.Column="1" Margin="4"/>
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="Rules completed:" Margin="4" FontWeight="Bold"/>
+        <TextBlock x:Name="CompletedTextBlock" Grid.Row="1" Grid.Column="1" Margin="4"/>
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Active rules:" Margin="4" FontWeight="Bold"/>
+        <TextBlock x:Name="ActiveTextBlock" Grid.Row="2" Grid.Column="1" Margin="4"/>
+
+        <Label Grid.Row="3" Grid.Column="0" Content="_Goal (rules to complete):" Target="{Binding ElementName=GoalTextBox}"/>
+        <TextBox x:Name="GoalTextBox" Grid.Row="3" Grid.Column="1" Margin="4" VerticalAlignment="Center" TabIndex="0"
+                 ToolTip="The number of rules you want to complete. Enter a whole number of 1 or more."/>
+
+        <ProgressBar x:Name="GoalProgressBar" Grid.Row="4" Grid.ColumnSpan="2" Height="20" Margin="4,12,4,4"
+                     ToolTip="How close you are to your goal."/>
+
+        <WrapPanel Grid.Row="5" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+            <Button Content="_OK" IsDefault="True" TabIndex="1" Margin="4" Padding="18,6" MinWidth="80"
+                    Click="OkButton_Click" ToolTip="Save the goal and close this window."/>
+            <Button Content="_Cancel" IsCancel="True" TabIndex="2" Margin="4" Padding="18,6" MinWidth="80"
+                    ToolTip="Close this window without changing the goal."/>
+        </WrapPanel>
+    </Grid>
+</Window>

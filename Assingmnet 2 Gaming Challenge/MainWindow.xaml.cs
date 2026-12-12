@@ -283,6 +283,21 @@ namespace Assingmnet_2_Gaming_Challenge
         }
 
         /// <summary>
+        /// Opens the statistics and goals window and keeps the goal if the player confirms it.
+        /// </summary>
+        private void Statistics_Click(object sender, RoutedEventArgs e)
+        {
+            StatsWindow statsWindow = new StatsWindow(BuildGameData());
+            statsWindow.Owner = this;
+
+            if (statsWindow.ShowDialog() == true)
+            {
+                goalRuleCount = statsWindow.GoalRuleCount;
+                StatusTextBlock.Text = $"Goal set to {goalRuleCount} completed rules.";
+            }
+        }
+
+        /// <summary>
         /// Closes the program.
         /// </summary>
         private void Exit_Click(object sender, RoutedEventArgs e)
