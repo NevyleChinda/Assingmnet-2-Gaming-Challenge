@@ -47,5 +47,23 @@ namespace Assingmnet_2_Gaming_Challenge
 
             return items;
         }
+
+        /// <summary>
+        /// Saves the game to a JSON file.
+        /// </summary>
+        public void SaveGame(string path, GameData data)
+        {
+            File.WriteAllText(path, JsonSerializer.Serialize(data, JsonOptions));
+        }
+
+        /// <summary>
+        /// Loads a saved game from a JSON file.
+        /// </summary>
+        public GameData LoadGame(string path)
+        {
+            string json = File.ReadAllText(path);
+            return JsonSerializer.Deserialize<GameData>(json, JsonOptions)
+                   ?? throw new InvalidDataException("The save file is empty.");
+        }
     }
 }

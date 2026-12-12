@@ -257,5 +257,55 @@ namespace Assingmnet_2_Gaming_Challenge
         {
             return $"{TimeText}    {GetDisplayText()}";
         }
+
+        /// <summary>
+        /// Copies this rule into a plain object that can be saved.
+        /// </summary>
+        public RuleData ToData()
+        {
+            RuleData data = new RuleData
+            {
+                RuleType = this is SeverityRule ? "Severity" : "Standard",
+                StartingTime = StartingTime,
+                TimeRemaining = timeRemaining,
+                Action = action,
+                Consequence = consequence,
+                IsDisabled = IsDisabled,
+                IsGenerated = IsGenerated
+            };
+
+            if (this is SeverityRule severityRule)
+            {
+                data.TriggerEase = severityRule.TriggerEase;
+                data.ConsequenceImpact = severityRule.ConsequenceImpact;
+            }
+
+            return data;
+        }
+
+        /// <summary>
+        /// Rebuilds a rule from saved data. Invalid data makes the constructors throw,
+        /// so a damaged save file cannot create an invalid rule.
+        /// </summary>
+        public static Rule FromData(RuleData data)
+        {
+            Rule rule;
+
+            if (data.RuleType == "Severity")
+            {
+                rule = new SeverityRule(data.StartingTime, data.Action, data.Consequence,
+                                        data.TriggerEase, data.ConsequenceImpact);
+            }
+            else
+            {
+                rule = new StandardRule(data.StartingTime, data.Action, data.Consequence);
+            }
+
+            // The constructor set the time to the starting time, so restore what was left
+            rule.Time = data.TimeRemaining;
+            rule.IsDisabled = data.IsDisabled;
+            rule.IsGenerated = data.IsGenerated;
+            return rule;
+        }
     }
 }
