@@ -11,6 +11,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Text.Json;
+using Microsoft.Win32;
 
 /*
  * Name: Nevyle Chinda
@@ -68,11 +69,22 @@ namespace Assingmnet_2_Gaming_Challenge
         private int completedRuleCount;
 
         /// <summary>
+        /// Total seconds the timers have run.
+        /// </summary>
+        private int totalSecondsPlayed;
+
+        /// <summary>
+        /// The number of completed rules the player is aiming for.
+        /// </summary>
+        private int goalRuleCount = 10;
+
+        /// <summary>
         /// Creates the starting rules and starts the one-second timer.
         /// </summary>
         public MainWindow()
         {
             InitializeComponent();
+
             if (!LoadRuleWording())
             {
                 Application.Current.Shutdown();
@@ -84,13 +96,7 @@ namespace Assingmnet_2_Gaming_Challenge
             ruleTextBlocks.Add(Rule2TextBlock);
             ruleTextBlocks.Add(Rule3TextBlock);
 
-            // Make one rule for each starting duration (5, 10 and 15 minutes).
-            foreach (int seconds in StartingSeconds)
-            {
-                activeRules.Add(CreateReplacementRule(seconds, null));
-            }
-
-            RefreshDisplay();
+            StartNewGame();
 
             countdownTimer.Interval = TimeSpan.FromSeconds(1);
             countdownTimer.Tick += CountdownTimer_Tick;
@@ -98,10 +104,29 @@ namespace Assingmnet_2_Gaming_Challenge
         }
 
         /// <summary>
+        /// Creates the three starting rules and resets the statistics.
+        /// </summary>
+        private void StartNewGame()
+        {
+            activeRules.Clear();
+
+            foreach (int seconds in StartingSeconds)
+            {
+                activeRules.Add(CreateReplacementRule(seconds, null));
+            }
+
+            completedRuleCount = 0;
+            totalSecondsPlayed = 0;
+            RefreshDisplay();
+        }
+
+        /// <summary>
         /// Runs every second: subtracts one second from every rule and replaces any that reach zero.
         /// </summary>
         private void CountdownTimer_Tick(object sender, EventArgs e)
         {
+            totalSecondsPlayed++;
+
             for (int index = 0; index < activeRules.Count; index++)
             {
                 // When the time reaches 0, count the rule as completed and add a new one of the same length
@@ -116,24 +141,161 @@ namespace Assingmnet_2_Gaming_Challenge
         }
 
         /// <summary>
-        /// Pauses all timers, or resumes them if they are already paused.
+        /// Pauses or resumes the timers and updates the button text.
         /// </summary>
-        private void PauseButton_Click(object sender, RoutedEventArgs e)
+        private void SetPaused(bool paused)
         {
-            isPaused = !isPaused;
+            isPaused = paused;
 
             if (isPaused)
             {
                 countdownTimer.Stop();
                 PauseButton.Content = "Un_pause";
-                
             }
             else
             {
                 countdownTimer.Start();
                 PauseButton.Content = "_Pause";
-                
             }
+        }
+
+        /// <summary>
+        /// Collects everything that needs to be saved into one object.
+        /// </summary>
+        private GameData BuildGameData()
+        {
+            return new GameData
+            {
+                Rules = activeRules.Select(rule => rule.ToData()).ToList(),
+                CompletedRuleCount = completedRuleCount,
+                TotalSecondsPlayed = totalSecondsPlayed,
+                GoalRuleCount = goalRuleCount,
+                IsPaused = isPaused
+            };
+        }
+
+        /// <summary>
+        /// Replaces the current game with loaded data. Everything is checked before anything
+        /// changes, so a bad file cannot leave the game half-loaded.
+        /// </summary>
+        private void ApplyGameData(GameData data)
+        {
+            List<Rule> loadedRules = data.Rules.Select(Rule.FromData).ToList();
+
+            if (loadedRules.Count != ruleTextBlocks.Count)
+            {
+                throw new InvalidDataException($"The save file must contain exactly {ruleTextBlocks.Count} rules.");
+            }
+
+            if (data.GoalRuleCount < 1 || data.CompletedRuleCount < 0 || data.TotalSecondsPlayed < 0)
+            {
+                throw new InvalidDataException("The save file contains invalid statistics.");
+            }
+
+            activeRules.Clear();
+            activeRules.AddRange(loadedRules);
+            completedRuleCount = data.CompletedRuleCount;
+            totalSecondsPlayed = data.TotalSecondsPlayed;
+            goalRuleCount = data.GoalRuleCount;
+            SetPaused(data.IsPaused);
+            RefreshDisplay();
+        }
+
+        /// <summary>
+        /// Lets the player choose a file and saves their progress to it.
+        /// </summary>
+        private void Save_Click(object sender, RoutedEventArgs e)
+        {
+            // Taken now, so the file matches the moment the player clicked Save
+            GameData snapshot = BuildGameData();
+
+            SaveFileDialog dialog = new SaveFileDialog
+            {
+                Title = "Save Gaming Challenge Progress",
+                Filter = "Challenge save files (*.json)|*.json",
+                DefaultExt = ".json",
+                FileName = "ChallengeSave"
+            };
+
+            if (dialog.ShowDialog() != true)
+            {
+                StatusTextBlock.Text = "Save cancelled.";
+                return;
+            }
+
+            try
+            {
+                dataManager.SaveGame(dialog.FileName, snapshot);
+                StatusTextBlock.Text = $"Progress saved to {dialog.FileName}";
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                MessageBox.Show($"Your progress could not be saved.\n\n{ex.Message}",
+                                "Gaming Challenge", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        /// <summary>
+        /// Lets the player choose a saved file and loads it.
+        /// </summary>
+        private void Load_Click(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog dialog = new OpenFileDialog
+            {
+                Title = "Load Gaming Challenge Progress",
+                Filter = "Challenge save files (*.json)|*.json",
+                CheckFileExists = true
+            };
+
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            try
+            {
+                ApplyGameData(dataManager.LoadGame(dialog.FileName));
+                StatusTextBlock.Text = $"Progress loaded from {dialog.FileName}";
+            }
+            catch (Exception ex) when (ex is IOException || ex is JsonException ||
+                                       ex is InvalidDataException || ex is ArgumentException ||
+                                       ex is InvalidRuleException)
+            {
+                MessageBox.Show($"That file could not be loaded.\n\n{ex.Message}",
+                                "Gaming Challenge", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Asks for confirmation, then starts a fresh game.
+        /// </summary>
+        private void NewGame_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBoxResult answer = MessageBox.Show(
+                "Start a new game? Your current progress will be lost.",
+                "New Game", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+            if (answer == MessageBoxResult.Yes)
+            {
+                StartNewGame();
+                StatusTextBlock.Text = "New game started.";
+            }
+        }
+
+        /// <summary>
+        /// Closes the program.
+        /// </summary>
+        private void Exit_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        /// <summary>
+        /// Pauses all timers, or resumes them if they are already paused.
+        /// </summary>
+        private void PauseButton_Click(object sender, RoutedEventArgs e)
+        {
+            SetPaused(!isPaused);
         }
 
         /// <summary>
