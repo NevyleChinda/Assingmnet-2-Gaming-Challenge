@@ -1,8 +1,8 @@
 ﻿<!--
     Name: Nevyle Chinda
     Filename: MainWindow.xaml
-    Date: 2026-11-22
-    Description: Main window for the gaming challenge application.
+    Date: 2026-12-12
+    Description: Main window for the gaming challenge application, with a menu, toolbar and status bar.
 -->
 <Window x:Class="Assingmnet_2_Gaming_Challenge.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -11,60 +11,65 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Assingmnet_2_Gaming_Challenge"
         mc:Ignorable="d"
-        Title="Gaming Challenege" Height="450" Width="800">
+        Title="Gaming Challenge - Timed Rules" Height="500" Width="800" MinHeight="380" MinWidth="520"
+        WindowStartupLocation="CenterScreen">
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <!-- Rule 1 -->
-            <RowDefinition Height="*" />
-            <!-- Rule 2 -->
-            <RowDefinition Height="*" />
-            <!-- Rule 3 -->
-            <RowDefinition Height="Auto" />
-            <!-- Buttons -->
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <!-- Counter -->
-            <RowDefinition Height="Auto" />
-            <!-- Buttons -->
-            <RowDefinition Height="Auto" />
-            <!-- Status -->
-        </Grid.RowDefinitions>
+	<DockPanel>
+		<Menu DockPanel.Dock="Top">
+			<MenuItem Header="_File">
+				<MenuItem Header="_New Game" Click="NewGame_Click" ToolTip="Start over with three new rules."/>
+				<MenuItem Header="_Save Progress..." Click="Save_Click" ToolTip="Save your rules and statistics to a file."/>
+				<MenuItem Header="_Load Progress..." Click="Load_Click" ToolTip="Load a previously saved game."/>
+				<Separator/>
+				<MenuItem Header="E_xit" Click="Exit_Click" ToolTip="Close the program."/>
+			</MenuItem>
+			<MenuItem Header="_View">
+				<MenuItem Header="_Statistics and Goals" Click="Statistics_Click"
+                          ToolTip="Open the statistics and goals window."/>
+			</MenuItem>
+		</Menu>
 
-        <TextBlock Grid.Row="0" Text="Active rules" FontSize="22" FontWeight="Bold" Margin="0,0,0,8" />
+		<ToolBar DockPanel.Dock="Top">
+			<Button Content="_Save" Click="Save_Click" ToolTip="Save your progress to a file."/>
+			<Button Content="_Load" Click="Load_Click" ToolTip="Load a saved game from a file."/>
+			<Separator/>
+			<Button Content="S_tatistics" Click="Statistics_Click" ToolTip="Open the statistics and goals window."/>
+		</ToolBar>
 
-        <!-- The three rules. -->
-        <TextBlock x:Name="Rule1TextBlock" Grid.Row="0" FontSize="20"
-                   TextWrapping="Wrap" VerticalAlignment="Center" />
-        <TextBlock x:Name="Rule2TextBlock" Grid.Row="1" FontSize="20"
-                   TextWrapping="Wrap" VerticalAlignment="Center" />
-        <TextBlock x:Name="Rule3TextBlock" Grid.Row="2" FontSize="20"
-                   TextWrapping="Wrap" VerticalAlignment="Center" />
+		<StatusBar DockPanel.Dock="Bottom">
+			<StatusBarItem>
+				<TextBlock x:Name="StatusTextBlock" Text="Ready" TextWrapping="Wrap"/>
+			</StatusBarItem>
+		</StatusBar>
 
-        <!-- Live counter of active and completed rules -->
-        <TextBlock x:Name="CounterTextBlock" Grid.Row="4" Margin="0,8,0,0" FontSize="16"
-                   FontWeight="Bold" HorizontalAlignment="Center"
-                   ToolTip="How many rules are active, and how many rules have already been completed." />
+		<Grid Margin="12">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="*"/>
+				<RowDefinition Height="*"/>
+				<RowDefinition Height="*"/>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="Auto"/>
+			</Grid.RowDefinitions>
 
+			<TextBlock Grid.Row="0" Text="Active rules" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
 
-        <!-- WrapPanel lets the buttons move to a second line if the window is narrow -->
-        <WrapPanel Grid.Row="3" Margin="0,12,0,0" HorizontalAlignment="Center">
-            <Button x:Name="PauseButton" Content="Pause" TabIndex="0"
-                    Margin="6" Padding="18,8" MinWidth="120" Click="PauseButton_Click"
-                    ToolTip="Pause all timers, or unpause them if they are already paused." />
-            <Button x:Name="RerollButton" Content="Reroll Rules" TabIndex="1"
-                    Margin="6" Padding="18,8" MinWidth="120" Click="RerollButton_Click"
-                    ToolTip="Give every rule a new random action and consequence. Timers keep their time." />
-        </WrapPanel>
+			<TextBlock x:Name="Rule1TextBlock" Grid.Row="1" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"/>
+			<TextBlock x:Name="Rule2TextBlock" Grid.Row="2" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"/>
+			<TextBlock x:Name="Rule3TextBlock" Grid.Row="3" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"/>
 
-        <TextBlock x:Name="StatusTextBlock" Grid.Row="4" Margin="0,8,0,0"
-                   TextWrapping="Wrap" HorizontalAlignment="Center"
-                    />
+			<WrapPanel Grid.Row="4" Margin="0,12,0,0" HorizontalAlignment="Center">
+				<Button x:Name="PauseButton" Content="_Pause" TabIndex="0" Margin="6" Padding="18,8" MinWidth="120"
+                        Click="PauseButton_Click"
+                        ToolTip="Pause all timers, or unpause them if they are already paused."/>
+				<Button x:Name="RerollButton" Content="_Reroll Rules" TabIndex="1" Margin="6" Padding="18,8" MinWidth="120"
+                        Click="RerollButton_Click"
+                        ToolTip="Give every rule a new random action and consequence. Timers keep their time."/>
+			</WrapPanel>
 
-
-
-
-
-    </Grid>
+			<TextBlock x:Name="CounterTextBlock" Grid.Row="5" Margin="0,8,0,0" FontSize="16" FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       ToolTip="How many rules are active, and how many rules have already been completed."/>
+		</Grid>
+	</DockPanel>
 </Window>
