@@ -12,6 +12,8 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using System.Text.Json;
 using Microsoft.Win32;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 
 /*
  * Name: Nevyle Chinda
@@ -365,6 +367,53 @@ namespace Assingmnet_2_Gaming_Challenge
             return activeRules.Count(rule => rule != ruleToIgnore
                                              && rule is SeverityRule severityRule
                                              && severityRule.IsHighSeverity);
+        }
+
+        /// <summary>
+        /// Shows a message in the status bar and makes screen readers announce it.
+        /// </summary>
+        private void Announce(string message)
+        {
+            StatusTextBlock.Text = message;
+            AutomationPeer? peer = UIElementAutomationPeer.CreatePeerForElement(StatusTextBlock);
+            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
+
+        /// <summary>
+        /// Turns a number of seconds into words, for example "4 minutes 14 seconds".
+        /// </summary>
+        private static string SpokenTime(int totalSeconds)
+        {
+            int minutes = totalSeconds / 60;
+            int seconds = totalSeconds % 60;
+            return $"{minutes} {(minutes == 1 ? "minute" : "minutes")} " +
+                   $"{seconds} {(seconds == 1 ? "second" : "seconds")}";
+        }
+
+        /// <summary>
+        /// The name a screen reader speaks for a rule. It leaves out the countdown, so the name
+        /// does not change every second and cause constant speech.
+        /// </summary>
+        private static string BuildSpokenRuleText(int index, Rule rule)
+        {
+            string severity = rule is SeverityRule severityRule
+                ? $", severity {severityRule.SeverityLevel}" : string.Empty;
+            return $"Rule {index + 1}, {rule.StartingTime / 60} minute rule{severity}: {rule.Action}, {rule.Consequence}";
+        }
+
+        /// <summary>
+        /// Announces the time left on every rule, so a screen reader user can hear the countdowns on request.
+        /// </summary>
+        private void ReadTimesButton_Click(object sender, RoutedEventArgs e)
+        {
+            List<string> parts = new List<string>();
+
+            for (int index = 0; index < activeRules.Count; index++)
+            {
+                parts.Add($"Rule {index + 1}: {SpokenTime(activeRules[index].Time)} left.");
+            }
+
+            Announce(string.Join(" ", parts));
         }
 
         /// <summary>

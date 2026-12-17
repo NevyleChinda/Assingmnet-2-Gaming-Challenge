@@ -38,7 +38,8 @@
 
 		<StatusBar DockPanel.Dock="Bottom">
 			<StatusBarItem>
-				<TextBlock x:Name="StatusTextBlock" Text="Ready" TextWrapping="Wrap"/>
+				<TextBlock x:Name="StatusTextBlock" Text="Ready" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite"/>
 			</StatusBarItem>
 		</StatusBar>
 
@@ -52,23 +53,31 @@
 				<RowDefinition Height="Auto"/>
 			</Grid.RowDefinitions>
 
-			<TextBlock Grid.Row="0" Text="Active rules" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+			<TextBlock Grid.Row="0" Text="Active rules" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"
+                       AutomationProperties.HeadingLevel="Level1"/>
 
-			<TextBlock x:Name="Rule1TextBlock" Grid.Row="1" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"/>
-			<TextBlock x:Name="Rule2TextBlock" Grid.Row="2" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"/>
-			<TextBlock x:Name="Rule3TextBlock" Grid.Row="3" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"/>
+			<!-- Focusable, so keyboard and screen reader users can Tab to each rule -->
+			<TextBlock x:Name="Rule1TextBlock" Grid.Row="1" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Focusable="True" KeyboardNavigation.TabIndex="0"/>
+			<TextBlock x:Name="Rule2TextBlock" Grid.Row="2" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Focusable="True" KeyboardNavigation.TabIndex="1"/>
+			<TextBlock x:Name="Rule3TextBlock" Grid.Row="3" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Focusable="True" KeyboardNavigation.TabIndex="2"/>
 
 			<WrapPanel Grid.Row="4" Margin="0,12,0,0" HorizontalAlignment="Center">
-				<Button x:Name="PauseButton" Content="_Pause" TabIndex="0" Margin="6" Padding="18,8" MinWidth="120"
+				<Button x:Name="PauseButton" Content="_Pause" TabIndex="3" Margin="6" Padding="18,8" MinWidth="120"
                         Click="PauseButton_Click"
                         ToolTip="Pause all timers, or unpause them if they are already paused."/>
-				<Button x:Name="RerollButton" Content="_Reroll Rules" TabIndex="1" Margin="6" Padding="18,8" MinWidth="120"
+				<Button x:Name="RerollButton" Content="_Reroll Rules" TabIndex="4" Margin="6" Padding="18,8" MinWidth="120"
                         Click="RerollButton_Click"
                         ToolTip="Give every rule a new random action and consequence. Timers keep their time."/>
+				<Button x:Name="ReadTimesButton" Content="Read _Times" TabIndex="5" Margin="6" Padding="18,8" MinWidth="120"
+                        Click="ReadTimesButton_Click"
+                        ToolTip="Announce how much time is left on each rule."/>
 			</WrapPanel>
 
 			<TextBlock x:Name="CounterTextBlock" Grid.Row="5" Margin="0,8,0,0" FontSize="16" FontWeight="Bold"
-                       HorizontalAlignment="Center"
+                       HorizontalAlignment="Center" Focusable="True" KeyboardNavigation.TabIndex="6"
                        ToolTip="How many rules are active, and how many rules have already been completed."/>
 		</Grid>
 	</DockPanel>
