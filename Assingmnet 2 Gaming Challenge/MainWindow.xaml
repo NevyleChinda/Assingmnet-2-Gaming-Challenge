@@ -1,8 +1,10 @@
 ﻿<!--
     Name: Nevyle Chinda
     Filename: MainWindow.xaml
-    Date: 2026-12-12
+    Date: 2026-12-17
     Description: Main window for the gaming challenge application, with a menu, toolbar and status bar.
+                 Rules and the counter can be reached with Tab, and the status bar is a live region
+                 so screen readers announce changes.
 -->
 <Window x:Class="Assingmnet_2_Gaming_Challenge.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -38,6 +40,7 @@
 
 		<StatusBar DockPanel.Dock="Bottom">
 			<StatusBarItem>
+				<!-- Live region: screen readers announce changes to this text -->
 				<TextBlock x:Name="StatusTextBlock" Text="Ready" TextWrapping="Wrap"
                            AutomationProperties.LiveSetting="Polite"/>
 			</StatusBarItem>
@@ -64,20 +67,21 @@
 			<TextBlock x:Name="Rule3TextBlock" Grid.Row="3" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center"
                        Focusable="True" KeyboardNavigation.TabIndex="2"/>
 
-			<WrapPanel Grid.Row="4" Margin="0,12,0,0" HorizontalAlignment="Center">
-				<Button x:Name="PauseButton" Content="_Pause" TabIndex="3" Margin="6" Padding="18,8" MinWidth="120"
+			<WrapPanel Grid.Row="4" Margin="0,12,0,0" HorizontalAlignment="Center"
+                       KeyboardNavigation.TabIndex="3">
+				<Button x:Name="PauseButton" Content="_Pause" TabIndex="0" Margin="6" Padding="18,8" MinWidth="120"
                         Click="PauseButton_Click"
                         ToolTip="Pause all timers, or unpause them if they are already paused."/>
-				<Button x:Name="RerollButton" Content="_Reroll Rules" TabIndex="4" Margin="6" Padding="18,8" MinWidth="120"
+				<Button x:Name="RerollButton" Content="_Reroll Rules" TabIndex="1" Margin="6" Padding="18,8" MinWidth="120"
                         Click="RerollButton_Click"
                         ToolTip="Give every rule a new random action and consequence. Timers keep their time."/>
-				<Button x:Name="ReadTimesButton" Content="Read _Times" TabIndex="5" Margin="6" Padding="18,8" MinWidth="120"
+				<Button x:Name="ReadTimesButton" Content="Read _Times" TabIndex="2" Margin="6" Padding="18,8" MinWidth="120"
                         Click="ReadTimesButton_Click"
                         ToolTip="Announce how much time is left on each rule."/>
 			</WrapPanel>
 
 			<TextBlock x:Name="CounterTextBlock" Grid.Row="5" Margin="0,8,0,0" FontSize="16" FontWeight="Bold"
-                       HorizontalAlignment="Center" Focusable="True" KeyboardNavigation.TabIndex="6"
+                       HorizontalAlignment="Center" Focusable="True" KeyboardNavigation.TabIndex="4"
                        ToolTip="How many rules are active, and how many rules have already been completed."/>
 		</Grid>
 	</DockPanel>

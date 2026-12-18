@@ -18,10 +18,12 @@ using System.Windows.Automation.Peers;
 /*
  * Name: Nevyle Chinda
  * Filename: MainWindow.xaml.cs
- * Date: 2026-11-22
+ * Date: 2026-12-17
  * Description: This file contains the code-behind for the MainWindow.xaml file. It manages the
- *              List of active rules, the one-second timer, the active/completed counter, and
- *              catches InvalidRuleException so problems are reported to the user gracefully.
+ *              List of active rules, the one-second timer, the active/completed counter, saving
+ *              and loading, and catches InvalidRuleException so problems are reported to the user
+ *              gracefully. It also announces changes (expired rules, pause, reroll, saving) to
+ *              screen readers and lets the user hear the time left on each rule on request.
  */
 namespace Assingmnet_2_Gaming_Challenge
 {
@@ -135,7 +137,12 @@ namespace Assingmnet_2_Gaming_Challenge
                 if (activeRules[index].CountDown())
                 {
                     completedRuleCount++;
-                    activeRules[index] = CreateReplacementRule(activeRules[index].StartingTime, activeRules[index]);
+                    Rule newRule = CreateReplacementRule(activeRules[index].StartingTime, activeRules[index]);
+                    activeRules[index] = newRule;
+
+                    // Tell screen reader users what just happened
+                    Announce($"Rule {index + 1} finished. New rule {index + 1}: {newRule.Action}, {newRule.Consequence}. " +
+                             $"Completed rules: {completedRuleCount}.");
                 }
             }
 
@@ -221,14 +228,14 @@ namespace Assingmnet_2_Gaming_Challenge
 
             if (dialog.ShowDialog() != true)
             {
-                StatusTextBlock.Text = "Save cancelled.";
+                Announce("Save cancelled.");
                 return;
             }
 
             try
             {
                 dataManager.SaveGame(dialog.FileName, snapshot);
-                StatusTextBlock.Text = $"Progress saved to {dialog.FileName}";
+                Announce($"Progress saved to {dialog.FileName}");
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
@@ -257,7 +264,7 @@ namespace Assingmnet_2_Gaming_Challenge
             try
             {
                 ApplyGameData(dataManager.LoadGame(dialog.FileName));
-                StatusTextBlock.Text = $"Progress loaded from {dialog.FileName}";
+                Announce($"Progress loaded from {dialog.FileName}");
             }
             catch (Exception ex) when (ex is IOException || ex is JsonException ||
                                        ex is InvalidDataException || ex is ArgumentException ||
@@ -280,7 +287,7 @@ namespace Assingmnet_2_Gaming_Challenge
             if (answer == MessageBoxResult.Yes)
             {
                 StartNewGame();
-                StatusTextBlock.Text = "New game started.";
+                Announce("New game started.");
             }
         }
 
@@ -295,7 +302,7 @@ namespace Assingmnet_2_Gaming_Challenge
             if (statsWindow.ShowDialog() == true)
             {
                 goalRuleCount = statsWindow.GoalRuleCount;
-                StatusTextBlock.Text = $"Goal set to {goalRuleCount} completed rules.";
+                Announce($"Goal set to {goalRuleCount} completed rules.");
             }
         }
 
@@ -313,6 +320,7 @@ namespace Assingmnet_2_Gaming_Challenge
         private void PauseButton_Click(object sender, RoutedEventArgs e)
         {
             SetPaused(!isPaused);
+            Announce(isPaused ? "Timers paused." : "Timers resumed.");
         }
 
         /// <summary>
@@ -329,21 +337,35 @@ namespace Assingmnet_2_Gaming_Challenge
                     activeRules[index] = oldRule.Reroll(allowHigh);
                 }
 
-                
+                Announce("All three rules were rerolled.");
             }
             catch (InvalidRuleException ex)
             {
-                StatusTextBlock.Text = ex.Message;
+                Announce($"Failed to reroll one or more rules. {ex.Message}");
             }
 
             RefreshDisplay();
         }
 
         /// <summary>
+        /// Announces the time left on every rule, so a screen reader user can hear the countdowns on request.
+        /// </summary>
+        private void ReadTimesButton_Click(object sender, RoutedEventArgs e)
+        {
+            List<string> parts = new List<string>();
+
+            for (int index = 0; index < activeRules.Count; index++)
+            {
+                parts.Add($"Rule {index + 1}: {SpokenTime(activeRules[index].Time)} left.");
+            }
+
+            Announce(string.Join(" ", parts));
+        }
+
+        /// <summary>
         /// Makes a random rule, only allowing high severity if there is room for one.
         /// If a rule cannot be made, a standard rule is used so the screen is never left empty.
         /// </summary>
-        
         private Rule CreateReplacementRule(int seconds, Rule ruleToIgnore)
         {
             try
@@ -361,12 +383,49 @@ namespace Assingmnet_2_Gaming_Challenge
         /// <summary>
         /// Counts the active high severity rules.
         /// </summary>
-        
         private int CountHighSeverityRules(Rule ruleToIgnore)
         {
             return activeRules.Count(rule => rule != ruleToIgnore
                                              && rule is SeverityRule severityRule
                                              && severityRule.IsHighSeverity);
+        }
+
+        /// <summary>
+        /// Shows each rule's current time and wording, and the active/completed counter.
+        /// </summary>
+        private void RefreshDisplay()
+        {
+            for (int index = 0; index < activeRules.Count; index++)
+            {
+                Rule rule = activeRules[index];
+                ruleTextBlocks[index].Text = rule.ToString();
+
+                // Stable spoken name, plus a tooltip that gives the time left in words
+                AutomationProperties.SetName(ruleTextBlocks[index], BuildSpokenRuleText(index, rule));
+                ruleTextBlocks[index].ToolTip = $"{SpokenTime(rule.Time)} left";
+            }
+
+            CounterTextBlock.Text = $"Active rules: {activeRules.Count}    Completed rules: {completedRuleCount}";
+        }
+
+        /// <summary>
+        /// Loads the actions and consequences from their JSON files.
+        /// </summary>
+        /// <returns>True if both lists loaded; otherwise false.</returns>
+        private bool LoadRuleWording()
+        {
+            try
+            {
+                Rule.PossibleActions = dataManager.LoadRatedItems("Actions.json");
+                Rule.PossibleConsequences = dataManager.LoadRatedItems("Consequences.json");
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException || ex is JsonException || ex is InvalidDataException)
+            {
+                MessageBox.Show($"The rule wording files could not be loaded.\n\n{ex.Message}",
+                                "Gaming Challenge", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
         }
 
         /// <summary>
@@ -399,54 +458,6 @@ namespace Assingmnet_2_Gaming_Challenge
             string severity = rule is SeverityRule severityRule
                 ? $", severity {severityRule.SeverityLevel}" : string.Empty;
             return $"Rule {index + 1}, {rule.StartingTime / 60} minute rule{severity}: {rule.Action}, {rule.Consequence}";
-        }
-
-        /// <summary>
-        /// Announces the time left on every rule, so a screen reader user can hear the countdowns on request.
-        /// </summary>
-        private void ReadTimesButton_Click(object sender, RoutedEventArgs e)
-        {
-            List<string> parts = new List<string>();
-
-            for (int index = 0; index < activeRules.Count; index++)
-            {
-                parts.Add($"Rule {index + 1}: {SpokenTime(activeRules[index].Time)} left.");
-            }
-
-            Announce(string.Join(" ", parts));
-        }
-
-        /// <summary>
-        /// Shows each rule's current time and wording, and the active/completed counter.
-        /// </summary>
-        private void RefreshDisplay()
-        {
-            for (int index = 0; index < activeRules.Count; index++)
-            {
-                ruleTextBlocks[index].Text = activeRules[index].ToString();
-            }
-
-            CounterTextBlock.Text = $"Active rules: {activeRules.Count}    Completed rules: {completedRuleCount}";
-        }
-
-        /// <summary>
-        /// Loads the actions and consequences from their JSON files.
-        /// </summary>
-        /// <returns>True if both lists loaded; otherwise false.</returns>
-        private bool LoadRuleWording()
-        {
-            try
-            {
-                Rule.PossibleActions = dataManager.LoadRatedItems("Actions.json");
-                Rule.PossibleConsequences = dataManager.LoadRatedItems("Consequences.json");
-                return true;
-            }
-            catch (Exception ex) when (ex is IOException || ex is JsonException || ex is InvalidDataException)
-            {
-                MessageBox.Show($"The rule wording files could not be loaded.\n\n{ex.Message}",
-                                "Gaming Challenge", MessageBoxButton.OK, MessageBoxImage.Error);
-                return false;
-            }
         }
     }
 }
